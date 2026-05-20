@@ -1,0 +1,15 @@
+{
+    "id": "9f198ce8-d906-4e3c-ab1b-126238db7b45",
+    "version": "1.0.0",
+    "platform": "all",
+    "arch": "all",
+    "name": "Smart Folder Export",
+    "logo": "/logo.png",
+    "keywords": ["export", "smart folder", "finder", "backup"],
+    "devTools": false,
+    "main": {
+        "url": "index.html",
+        "width": 820,
+        "height": 680
+    }
+}

@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+    <title>Smart Folder Export</title>
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: #f6f7f9;
+            --panel: #ffffff;
+            --text: #1d2430;
+            --muted: #687182;
+            --border: #d8dde6;
+            --accent: #2563eb;
+            --accent-strong: #1746a2;
+            --danger: #b42318;
+            --success: #18794e;
+            --row: #f0f4fb;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #15181d;
+                --panel: #20242b;
+                --text: #eef2f7;
+                --muted: #a8b0bf;
+                --border: #343a45;
+                --accent: #7aa2ff;
+                --accent-strong: #a6c0ff;
+                --danger: #ff8a7a;
+                --success: #69d39d;
+                --row: #29303a;
+            }
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            background: var(--bg);
+            color: var(--text);
+            font: 13px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        }
+
+        button,
+        input {
+            font: inherit;
+        }
+
+        .app {
+            display: grid;
+            grid-template-rows: auto auto 1fr auto;
+            gap: 14px;
+            min-height: 100vh;
+            padding: 18px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        h1 {
+            margin: 0 0 4px;
+            font-size: 20px;
+            font-weight: 700;
+            letter-spacing: 0;
+        }
+
+        .subhead {
+            margin: 0;
+            color: var(--muted);
+        }
+
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            min-height: 32px;
+            padding: 7px 12px;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            background: var(--panel);
+            color: var(--text);
+            cursor: pointer;
+        }
+
+        .button:hover:not(:disabled) {
+            border-color: var(--accent);
+        }
+
+        .button.primary {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: white;
+        }
+
+        .button.primary:hover:not(:disabled) {
+            background: var(--accent-strong);
+        }
+
+        .button:disabled {
+            cursor: not-allowed;
+            opacity: 0.55;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 10px;
+            align-items: center;
+            padding: 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--panel);
+        }
+
+        .destination {
+            min-width: 0;
+            color: var(--muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .checks {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        label {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            color: var(--text);
+            white-space: nowrap;
+        }
+
+        .main {
+            display: grid;
+            grid-template-columns: minmax(280px, 1fr) minmax(260px, 0.65fr);
+            gap: 14px;
+            min-height: 0;
+        }
+
+        .panel {
+            min-height: 0;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--panel);
+            overflow: hidden;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+            padding: 10px 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .panel-title {
+            font-weight: 650;
+        }
+
+        .count {
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .tree,
+        .log {
+            height: 100%;
+            max-height: 430px;
+            overflow: auto;
+            padding: 8px;
+        }
+
+        .tree-row {
+            display: grid;
+            grid-template-columns: 20px 1fr auto;
+            gap: 8px;
+            align-items: center;
+            min-height: 30px;
+            padding: 4px 8px;
+            border-radius: 6px;
+        }
+
+        .tree-row:hover {
+            background: var(--row);
+        }
+
+        .tree-row input {
+            margin: 0;
+        }
+
+        .folder-name {
+            min-width: 0;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .folder-meta {
+            color: var(--muted);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .empty,
+        .status {
+            color: var(--muted);
+        }
+
+        .empty {
+            padding: 28px 14px;
+            text-align: center;
+        }
+
+        .status {
+            min-height: 20px;
+        }
+
+        .status.error {
+            color: var(--danger);
+        }
+
+        .status.success {
+            color: var(--success);
+        }
+
+        .log {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            white-space: pre-wrap;
+        }
+
+        .log-line {
+            color: var(--muted);
+        }
+
+        .log-line.error {
+            color: var(--danger);
+        }
+
+        .footer {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            align-items: center;
+        }
+
+        @media (max-width: 720px) {
+            .app {
+                padding: 14px;
+            }
+
+            .header,
+            .footer,
+            .options {
+                grid-template-columns: 1fr;
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .main {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script type="text/javascript" src="js/plugin.js"></script>
+</head>
+
+<body>
+    <main class="app">
+        <header class="header">
+            <div>
+                <h1>Smart Folder Export</h1>
+                <p class="subhead">Export a snapshot of Smart Folders into regular Finder folders.</p>
+            </div>
+            <div class="toolbar">
+                <button class="button" id="refreshButton" type="button">Refresh</button>
+                <button class="button" id="selectAllButton" type="button">Select All</button>
+                <button class="button" id="selectNoneButton" type="button">Select None</button>
+            </div>
+        </header>
+
+        <section class="options">
+            <div class="destination" id="destinationLabel">No export destination selected</div>
+            <button class="button" id="destinationButton" type="button">Choose Destination</button>
+            <div class="checks">
+                <label><input id="includeEmptyFolders" type="checkbox" checked> Include empty Smart Folders</label>
+                <label><input id="openWhenDone" type="checkbox" checked> Reveal when finished</label>
+            </div>
+        </section>
+
+        <section class="main">
+            <div class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">Smart Folders</span>
+                    <span class="count" id="selectionCount">0 selected</span>
+                </div>
+                <div class="tree" id="smartFolderTree">
+                    <div class="empty">Loading Smart Folders...</div>
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">Export Log</span>
+                    <span class="count" id="exportCount">Idle</span>
+                </div>
+                <div class="log" id="log"></div>
+            </div>
+        </section>
+
+        <footer class="footer">
+            <div class="status" id="status">Requires Eagle 4.0 build22 or later.</div>
+            <button class="button primary" id="exportButton" type="button" disabled>Export Selected</button>
+        </footer>
+    </main>
+</body>
+</html>

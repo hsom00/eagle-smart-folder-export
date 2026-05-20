@@ -71,9 +71,16 @@ function sanitizeName(name, fallback = 'Untitled') {
         .replace(/[\u0000-\u001f]/g, '')
         .replace(/\s+/g, ' ')
         .trim()
+        .replace(/[. ]+$/g, '')
         .replace(/^\.+$/, '');
 
-    return (cleaned || fallback).slice(0, 140);
+    const safeName = cleaned || fallback;
+
+    if (/^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(safeName)) {
+        return `${safeName}-file`.slice(0, 140);
+    }
+
+    return safeName.slice(0, 140);
 }
 
 function getUniqueName(baseName, usedNames) {
@@ -516,7 +523,8 @@ function getItemSourcePath(item) {
 
     if (item.fileURL) {
         try {
-            return decodeURIComponent(new URL(item.fileURL).pathname);
+            const { fileURLToPath } = require('url');
+            return fileURLToPath(item.fileURL);
         } catch (error) {
             return '';
         }
